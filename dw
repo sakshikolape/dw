@@ -1,0 +1,205 @@
+pract 1: Read XML file
+<library>
+
+   <book id="1" category="Comedy">
+   <name>Yes Boss</name>
+<author>Jhon deo</author> 
+</book>
+
+
+    <book id="2" category="High">
+    <name>Low</name>
+    <author>Sakshi</author>
+</book>
+
+</library>
+
+Python code:
+import xml.etree.ElementTree as ET
+tree=ET.parse('book.xml')
+root=tree.getroot()
+for book in root.findall('book'):
+    print("Book id: ",book.get('id'))
+    print("Book category: ",book.get('category'))
+name=book.find('name').text
+print("Name: ",name)
+author=book.find('author').text
+print("Author: ",author)
+print("----")
+
+Pract 2: Develop the python script to parse the pdf files using pdfminer 
+Python code:
+
+from pdfminer.high_level import extract_text
+pdf_file='Sample.pdf'
+text=extract_text(pdf_file)
+print("Extracted text from pdf: ")
+print(text)
+with open('output.txt','w',encoding='utf-8')as f:
+    f.write(text)
+
+Pract 3:Extract the Table from the child labour and child marriage data.xlsx
+
+import pandas as pd
+df=pd.read_excel("Child1.xlsx")
+print(df)
+
+import pdfplumber 
+with pdfplumber.open('clean.pdf') as pdf:
+    page = pdf.pages[0]
+    table = page.extract_table()
+    for rows in table:
+        print(rows) 
+
+Pract 4: Write a Python data wrangling scripts to inserts the data into SQLite database
+import pandas as pd
+import sqlite3
+df = pd.read_csv("data.csv").dropna()
+conn = sqlite3.connect("data.db")
+df.to_sql("data", conn, if_exists="replace", index=False)
+cursor = conn.cursor()
+
+for row in cursor.execute("SELECT * FROM data LIMIT 10"):
+    print(row)
+cursor.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='data'")
+print("\nSQL used to create the table:\n", cursor.fetchall()[0])
+
+conn.close()
+
+Pract5: Develop the Python Shell Script to do the basic data cleanup on child labour and child marriage data.xlsx  
+a. Check duplicates and missing data  
+b. Eliminate Mismatches  
+c. Cleans line breaks, spaces, and special character 
+
+import pandas as pd
+import re
+
+df = pd.read_excel("RowData.xlsx")
+df = df.drop_duplicates().dropna()
+
+def clean(text):
+    if isinstance(text, str):
+        text = re.sub(r'\s+', '', text)
+        text = re.sub(r'[^\w\s.,-]', '', text)
+        return text.strip()
+    return text
+
+df = df.map(clean)
+df.to_excel("clean.xlsx", index=False)
+print(df)
+
+Pract 6:Import the data and explores the table to perform statistical corelation
+
+import pandas as pd
+import matplotlib.pyplot as plt
+data = {
+    'name': [
+        'Aarti', 'Baban', 'Chetan', 'Daya', 'aarushi',
+        'sanika', 'Geeta', 'Hemant', 'Ira', 'Jay',
+        'Karan', 'munazza', 'Mira', 'prem', 'anuja',
+        'Payal', 'aadi', 'Riya', 'ram', 'reena'
+    ],
+    'math': [
+        78, 92, 65, 85, 70,
+        88, 60, 95, 72, 80,
+        68, 91, 73, 77, 83,
+        69, 86, 75, 66, 89
+    ],
+    'science': [
+        83, 88, 70, 90, 75,
+        91, 65, 96, 78, 85,
+        71, 89, 74, 79, 87,
+        72, 90, 77, 68, 93
+    ]
+}
+df = pd.DataFrame(data)
+df.to_csv('students_scores.csv', index=False)
+df = pd.read_csv('students_scores.csv')
+print("Student Scores Table:\n")
+print(df)
+correlation = df['math'].corr(df['science'])
+print(f"\nCorrelation between Math and Science scores: {correlation:.2f}")
+plt.figure(figsize=(8, 5))
+plt.scatter(df['math'], df['science'], alpha=0.7)
+plt.xlabel("Math Score")
+plt.ylabel("Science Score")
+plt.title("Math vs Science Score Correlation")
+plt.grid(True)
+plt.show()
+
+pract 7:  Draw the chart between perceived corruption scores compared to the child labour percentages  using matplotlib  
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_excel("corruption_vs_child_labour.xlsx")
+
+plt.figure(figsize=(8, 5))
+plt.scatter(df["Perceived Corruption Score(0-100)"], df["Child Labour %"])
+
+for i in range(len(df)):
+    plt.text(df.iloc[i, 1] + 0.5, df.iloc[i, 2] + 0.5, df.iloc[i, 0], fontsize=9)
+
+plt.title("Perceived Corruption vs Child Labour")
+plt.xlabel("Perceived Corruption Score (0 = most corrupt, 100 = least corrupt)")
+plt.ylabel("Child Labour (%)")
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+B:code
+import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+
+df = pd.read_excel("corruption_vs_child_labour.xlsx")
+
+x = np.arange(len(df["Country"]))
+width = 0.4
+
+plt.figure(figsize=(12, 6))
+plt.bar(x - width/2, df["Perceived Corruption Score(0-100)"], width, label='Corruption Score')
+plt.bar(x + width/2, df["Child Labour %"], width, label='Child Labour(%)')
+
+plt.xlabel("Country")
+plt.ylabel("Score / Percentage")
+plt.title("Perceived Corruption vs Child Labour by Country")
+plt.xticks(ticks=x, labels=df["Country"], rotation=45, ha='right')
+plt.legend()
+plt.tight_layout()
+plt.grid(axis='y')
+plt.show()
+
+Pract8: A. Write the python script to Map the Child Labour Worldwide using plotly.
+import pandas as pd
+import plotly.express as px
+
+df = pd.read_csv("Child_labour.csv")
+
+fig = px.choropleth(
+    df,
+    locations="code",
+    color="Child Labour%",
+    hover_name="Country",
+    color_continuous_scale="Reds"
+)
+
+fig.write_html("child_labour_map.html")
+print("Map saved as child_labour_map.html")
+
+B.Write a Python program to download and display the title &one line summary from en.wikipedia.org 
+import requests
+
+def get_summary(title):
+    url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{title}"
+    headers = {"User-Agent": "MyBot/1.0 (https://example.com/contact)"}
+    r = requests.get(url, headers=headers)
+    data = r.json()
+    if r.ok:
+        print(f"{data['title']}:\n{data['extract']}\n")
+    else:
+        print(f"Error {r.status_code}: Could not fetch summary.")
+
+get_summary("OpenAI")
+get_summary("Python_(programming_language)")
+
+  
