@@ -44,12 +44,21 @@ import pandas as pd
 df=pd.read_excel("Child1.xlsx")
 print(df)
 
-import pdfplumber 
+(not run)import pdfplumber 
 with pdfplumber.open('clean.pdf') as pdf:
     page = pdf.pages[0]
     table = page.extract_table()
     for rows in table:
         print(rows) 
+
+(run) import PyPDF2
+with open("sample.pdf", "rb") as pdf_file:
+    reader = PyPDF2.PdfReader(pdf_file)
+
+    for page in reader.pages:
+        text = page.extract_text()
+        print(text)
+
 
 Pract 4: Write a Python data wrangling scripts to inserts the data into SQLite database
 import pandas as pd
